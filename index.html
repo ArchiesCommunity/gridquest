@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archie's Community - Grid Quest</title>
+    <style>
+        :root {
+            --primary-color: #AABFFF;
+            --secondary-color: #FFB6C1;
+            --accent-color: #98FB98;
+            --background-color: #FFF9F0;
+            --text-color: #5A5A5A;
+            --cell-size: 35px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background-image: url('https://tr.rbxcdn.com/180DAY-3289cd85173a33b1b8ec9d54b6327701/150/150/Image/Webp/noFilter');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .brand-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .game-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .game-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: var(--primary-color);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .difficulty {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .difficulty button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .difficulty button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .board-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .board {
+            display: grid;
+            gap: 2px;
+            margin: 0 auto;
+            justify-content: center;
+            background-color: #d0d0d0;
+            padding: 5px;
+            border-radius: 5px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            background-color: #e0e0e0;
+            border: 2px outset #d0d0d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            font-size: 20px;
+        }
+
+        .cell.path {
+            background-color: var(--accent-color);
+        }
+
+        .cell.obstacle {
+            background-color: #a0a0a0;
+        }
+
+        .cell.start {
+            background-color: var(--primary-color);
+        }
+
+        .cell.goal {
+            background-color: var(--secondary-color);
+        }
+
+        .cell.player {
+            background-color: #FFD700;
+        }
+
+        .cell.hint {
+            background-color: #FFE4B5;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .game-status {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .win {
+            color: green;
+        }
+
+        .lose {
+            color: red;
+        }
+
+        .instructions {
+            margin-top: 20px;
+            max-width: 500px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .movement-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            margin: 15px auto;
+            width: 120px;
+            height: 120px;
+        }
+
+        .movement-controls button {
+            padding: 10px;
+            font-size: 18px;
+        }
+
+        .movement-controls button:nth-child(1) {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .movement-controls button:nth-child(2) {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .movement-controls button:nth-child(3) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .movement-controls button:nth-child(4) {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .movement-controls button:nth-child(5) {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        .level-info {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <div class="logo"></div>
+            <div class="brand-name">Archie's Community</div>
+        </div>
+        <div class="game-title">Grid Quest</div>
+    </div>
+
+    <div class="game-container">
+        <div class="game-info">
+            <div class="moves-count">Langkah: <span id="moves-counter">0</span></div>
+            <div class="timer">Waktu: <span id="timer">0</span>s</div>
+        </div>
+
+        <div class="difficulty">
+            <button id="easy-btn" class="active">Mudah</button>
+            <button id="medium-btn">Sedang</button>
+            <button id="hard-btn">Sulit</button>
+        </div>
+
+        <div class="level-info">Level: <span id="level-number">1</span></div>
+
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+
+        <div class="movement-controls">
+            <button id="up-btn">↑</button>
+            <button id="left-btn">←</button>
+            <button id="hint-btn">?</button>
+            <button id="right-btn">→</button>
+            <button id="down-btn">↓</button>
+        </div>
+
+        <div class="game-status" id="game-status"></div>
+
+        <div class="controls">
+            <button id="reset-btn">Reset Level</button>
+            <button id="hint-btn-main">Petunjuk</button>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h3>Cara Bermain Grid Quest:</h3>
+        <ul>
+            <li>Kendarai bus 🚍 dari titik awal (biru) ke sekolah 🏫</li>
+            <li>Gunakan tombol panah untuk bergerak atau klik langsung pada sel yang ingin dituju</li>
+            <li>Hindari rintangan 🚧 dan temukan jalur terpendek</li>
+            <li>Gunakan tombol petunjuk untuk melihat jalur yang mungkin</li>
+            <li>Selesaikan level dengan langkah sesedikit mungkin!</li>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game state
+            let board = [];
+            let gameOver = false;
+            let gameStarted = false;
+            let timer = 0;
+            let timerInterval;
+            let movesCount = 0;
+            let playerPosition = { x: 0, y: 0 };
+            let goalPosition = { x: 0, y: 0 };
+            let boardSize = 7; // Default untuk semua level
+            let difficulty = 'easy'; // easy, medium, hard
+            let hintsUsed = 0;
+            let level = 1;
+
+            // DOM elements
+            const boardElement = document.getElementById('board');
+            const movesCounterElement = document.getElementById('moves-counter');
+            const timerElement = document.getElementById('timer');
+            const gameStatusElement = document.getElementById('game-status');
+            const levelNumberElement = document.getElementById('level-number');
+            const resetButton = document.getElementById('reset-btn');
+            const hintButtonMain = document.getElementById('hint-btn-main');
+            const easyButton = document.getElementById('easy-btn');
+            const mediumButton = document.getElementById('medium-btn');
+            const hardButton = document.getElementById('hard-btn');
+            const upButton = document.getElementById('up-btn');
+            const downButton = document.getElementById('down-btn');
+            const leftButton = document.getElementById('left-btn');
+            const rightButton = document.getElementById('right-btn');
+            const hintButton = document.getElementById('hint-btn');
+
+            // Initialize game
+            initGame();
+
+            // Event listeners
+            resetButton.addEventListener('click', initGame);
+            hintButtonMain.addEventListener('click', showHint);
+            hintButton.addEventListener('click', showHint);
+            easyButton.addEventListener('click', () => setDifficulty('easy'));
+            mediumButton.addEventListener('click', () => setDifficulty('medium'));
+            hardButton.addEventListener('click', () => setDifficulty('hard'));
+            
+            // Movement controls
+            upButton.addEventListener('click', () => movePlayer(0, -1));
+            downButton.addEventListener('click', () => movePlayer(0, 1));
+            leftButton.addEventListener('click', () => movePlayer(-1, 0));
+            rightButton.addEventListener('click', () => movePlayer(1, 0));
+
+            // Keyboard controls
+            document.addEventListener('keydown', (e) => {
+                if (gameOver) return;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        movePlayer(0, -1);
+                        break;
+                    case 'ArrowDown':
+                        movePlayer(0, 1);
+                        break;
+                    case 'ArrowLeft':
+                        movePlayer(-1, 0);
+                        break;
+                    case 'ArrowRight':
+                        movePlayer(1, 0);
+                        break;
+                    case 'h':
+                    case 'H':
+                        showHint();
+                        break;
+                }
+            });
+
+            function setDifficulty(level) {
+                difficulty = level;
+                
+                // Update active button
+                easyButton.classList.remove('active');
+                mediumButton.classList.remove('active');
+                hardButton.classList.remove('active');
+                
+                if (level === 'easy') {
+                    easyButton.classList.add('active');
+                    boardSize = 7;
+                } else if (level === 'medium') {
+                    mediumButton.classList.add('active');
+                    boardSize = 7; // Tetap 7x7 untuk semua level
+                } else if (level === 'hard') {
+                    hardButton.classList.add('active');
+                    boardSize = 7; // Tetap 7x7 untuk semua level
+                }
+                
+                initGame();
+            }
+
+            function initGame() {
+                // Reset game state
+                board = [];
+                gameOver = false;
+                gameStarted = false;
+                timer = 0;
+                movesCount = 0;
+                hintsUsed = 0;
+                clearInterval(timerInterval);
+                timerElement.textContent = timer;
+                movesCounterElement.textContent = movesCount;
+                gameStatusElement.textContent = '';
+                gameStatusElement.className = 'game-status';
+                levelNumberElement.textContent = level;
+
+                // Clear board
+                boardElement.innerHTML = '';
+                
+                // Set board dimensions - tetap 7x7 untuk semua level
+                boardElement.style.gridTemplateColumns = `repeat(${boardSize}, var(--cell-size))`;
+                boardElement.style.gridTemplateRows = `repeat(${boardSize}, var(--cell-size))`;
+
+                // Create empty board
+                for (let y = 0; y < boardSize; y++) {
+                    for (let x = 0; x < boardSize; x++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.x = x;
+                        cell.dataset.y = y;
+                        
+                        // Click to move
+                        cell.addEventListener('click', () => {
+                            if (gameOver) return;
+                            const targetX = parseInt(cell.dataset.x);
+                            const targetY = parseInt(cell.dataset.y);
+                            
+                            // Find path to clicked cell
+                            const path = findPath(playerPosition.x, playerPosition.y, targetX, targetY);
+                            if (path && path.length > 1) {
+                                // Move along the path
+                                for (let i = 1; i < path.length; i++) {
+                                    setTimeout(() => {
+                                        movePlayerTo(path[i].x, path[i].y);
+                                        if (i === path.length - 1) {
+                                            checkWinCondition();
+                                        }
+                                    }, i * 200);
+                                }
+                            }
+                        });
+                        
+                        boardElement.appendChild(cell);
+                        board.push({
+                            x: x,
+                            y: y,
+                            type: 'empty',
+                            element: cell
+                        });
+                    }
+                }
+
+                // Generate level
+                generateLevel();
+                
+                // Start timer
+                if (!gameStarted) {
+                    gameStarted = true;
+                    timerInterval = setInterval(() => {
+                        timer++;
+                        timerElement.textContent = timer;
+                    }, 1000);
+                }
+            }
+
+            function generateLevel() {
+                // Reset all cells to empty
+                board.forEach(cell => {
+                    cell.type = 'empty';
+                    cell.element.className = 'cell';
+                    cell.element.textContent = '';
+                });
+                
+                // Set start and goal positions
+                playerPosition = { x: 0, y: 0 };
+                goalPosition = { x: boardSize - 1, y: boardSize - 1 };
+                
+                // Mark start and goal
+                getCell(playerPosition.x, playerPosition.y).type = 'start';
+                getCell(playerPosition.x, playerPosition.y).element.classList.add('start');
+                getCell(playerPosition.x, playerPosition.y).element.textContent = '🚍';
+                
+                getCell(goalPosition.x, goalPosition.y).type = 'goal';
+                getCell(goalPosition.x, goalPosition.y).element.classList.add('goal');
+                getCell(goalPosition.x, goalPosition.y).element.textContent = '🏫';
+                
+                // Generate obstacles based on difficulty
+                let obstacleCount;
+                switch(difficulty) {
+                    case 'easy':
+                        obstacleCount = Math.floor(boardSize * boardSize * 0.15);
+                        break;
+                    case 'medium':
+                        obstacleCount = Math.floor(boardSize * boardSize * 0.25);
+                        break;
+                    case 'hard':
+                        obstacleCount = Math.floor(boardSize * boardSize * 0.35);
+                        break;
+                }
+                
+                // Place obstacles
+                let obstaclesPlaced = 0;
+                while (obstaclesPlaced < obstacleCount) {
+                    const randomX = Math.floor(Math.random() * boardSize);
+                    const randomY = Math.floor(Math.random() * boardSize);
+                    
+                    // Don't place obstacles on start, goal, or adjacent to start
+                    if ((randomX === playerPosition.x && randomY === playerPosition.y) ||
+                        (randomX === goalPosition.x && randomY === goalPosition.y) ||
+                        (Math.abs(randomX - playerPosition.x) <= 1 && Math.abs(randomY - playerPosition.y) <= 1)) {
+                        continue;
+                    }
+                    
+                    const cell = getCell(randomX, randomY);
+                    if (cell.type === 'empty') {
+                        cell.type = 'obstacle';
+                        cell.element.classList.add('obstacle');
+                        cell.element.textContent = '🚧';
+                        obstaclesPlaced++;
+                    }
+                }
+                
+                // Ensure there's a path from start to goal
+                ensurePathExists();
+            }
+
+            function getCell(x, y) {
+                return board[y * boardSize + x];
+            }
+
+            function ensurePathExists() {
+                // Use BFS to check if path exists
+                const visited = new Set();
+                const queue = [{ x: playerPosition.x, y: playerPosition.y }];
+                visited.add(`${playerPosition.x},${playerPosition.y}`);
+                
+                while (queue.length > 0) {
+                    const current = queue.shift();
+                    
+                    // Check if we reached the goal
+                    if (current.x === goalPosition.x && current.y === goalPosition.y) {
+                        return true;
+                    }
+                    
+                    // Check all four directions
+                    const directions = [
+                        { dx: 0, dy: -1 }, // up
+                        { dx: 1, dy: 0 },  // right
+                        { dx: 0, dy: 1 },  // down
+                        { dx: -1, dy: 0 }  // left
+                    ];
+                    
+                    for (const dir of directions) {
+                        const newX = current.x + dir.dx;
+                        const newY = current.y + dir.dy;
+                        
+                        if (newX >= 0 && newX < boardSize && newY >= 0 && newY < boardSize) {
+                            const cell = getCell(newX, newY);
+                            const key = `${newX},${newY}`;
+                            
+                            if (!visited.has(key) && cell.type !== 'obstacle') {
+                                visited.add(key);
+                                queue.push({ x: newX, y: newY });
+                            }
+                        }
+                    }
+                }
+                
+                // If no path exists, regenerate level
+                generateLevel();
+            }
+
+            function movePlayer(dx, dy) {
+                if (gameOver) return;
+                
+                const newX = playerPosition.x + dx;
+                const newY = playerPosition.y + dy;
+                
+                movePlayerTo(newX, newY);
+                checkWinCondition();
+            }
+
+            function movePlayerTo(newX, newY) {
+                // Check if move is valid
+                if (newX < 0 || newX >= boardSize || newY < 0 || newY >= boardSize) {
+                    return false;
+                }
+                
+                const targetCell = getCell(newX, newY);
+                if (targetCell.type === 'obstacle') {
+                    return false;
+                }
+                
+                // Remove player from current position
+                getCell(playerPosition.x, playerPosition.y).element.textContent = '';
+                
+                // Update player position
+                playerPosition.x = newX;
+                playerPosition.y = newY;
+                
+                // Add player to new position
+                targetCell.element.textContent = '🚍';
+                
+                // Increment move counter
+                movesCount++;
+                movesCounterElement.textContent = movesCount;
+                
+                return true;
+            }
+
+            function findPath(startX, startY, targetX, targetY) {
+                // Use BFS to find shortest path
+                const visited = new Set();
+                const queue = [{ x: startX, y: startY, path: [{ x: startX, y: startY }] }];
+                visited.add(`${startX},${startY}`);
+                
+                while (queue.length > 0) {
+                    const current = queue.shift();
+                    
+                    // Check if we reached the target
+                    if (current.x === targetX && current.y === targetY) {
+                        return current.path;
+                    }
+                    
+                    // Check all four directions
+                    const directions = [
+                        { dx: 0, dy: -1 }, // up
+                        { dx: 1, dy: 0 },  // right
+                        { dx: 0, dy: 1 },  // down
+                        { dx: -1, dy: 0 }  // left
+                    ];
+                    
+                    for (const dir of directions) {
+                        const newX = current.x + dir.dx;
+                        const newY = current.y + dir.dy;
+                        
+                        if (newX >= 0 && newX < boardSize && newY >= 0 && newY < boardSize) {
+                            const cell = getCell(newX, newY);
+                            const key = `${newX},${newY}`;
+                            
+                            if (!visited.has(key) && cell.type !== 'obstacle') {
+                                visited.add(key);
+                                const newPath = [...current.path, { x: newX, y: newY }];
+                                queue.push({ x: newX, y: newY, path: newPath });
+                            }
+                        }
+                    }
+                }
+                
+                // No path found
+                return null;
+            }
+
+            function showHint() {
+                if (gameOver || hintsUsed >= 3) return;
+                
+                // Find path to goal
+                const path = findPath(playerPosition.x, playerPosition.y, goalPosition.x, goalPosition.y);
+                
+                if (path) {
+                    // Show the next step in the path
+                    if (path.length > 1) {
+                        const nextStep = path[1];
+                        getCell(nextStep.x, nextStep.y).element.classList.add('hint');
+                        
+                        // Remove hint after 2 seconds
+                        setTimeout(() => {
+                            getCell(nextStep.x, nextStep.y).element.classList.remove('hint');
+                        }, 2000);
+                    }
+                    
+                    hintsUsed++;
+                    gameStatusElement.textContent = `Petunjuk digunakan: ${hintsUsed}/3`;
+                }
+            }
+
+            function checkWinCondition() {
+                if (playerPosition.x === goalPosition.x && playerPosition.y === goalPosition.y) {
+                    gameOver = true;
+                    clearInterval(timerInterval);
+                    
+                    // Calculate score based on moves, time, and hints used
+                    const maxScore = 1000;
+                    const movePenalty = Math.max(0, movesCount - (boardSize * 2)) * 10;
+                    const timePenalty = timer * 2;
+                    const hintPenalty = hintsUsed * 50;
+                    const score = Math.max(0, maxScore - movePenalty - timePenalty - hintPenalty);
+                    
+                    gameStatusElement.textContent = `Selamat! Anda berhasil sampai ke sekolah! Skor: ${score}`;
+                    gameStatusElement.classList.add('win');
+                    
+                    // Advance to next level after a delay
+                    setTimeout(() => {
+                        level++;
+                        initGame();
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
